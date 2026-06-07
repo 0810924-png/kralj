@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashscore</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+background-color: #f0f0f0;
+overflow: hidden;
+font-family: sans-serif;
+}
+.screen {
+display: none;
+height: 100vh;
+}
+.screen.active {
+display: flex;
+flex-direction: column;
+}
+.content-area {
+flex-grow: 1;
+overflow-y: auto;
+padding: 20px;
+}
+.header-bg, .footer-bg {
+background-color: #d32f2f;
+color: white;
+padding: 10px 20px;
+}
+.clickable {
+cursor: pointer;
+transition: background-color 0.2s;
+}
+.clickable:hover {
+background-color: #e9ecef !important;
+}
+.card, .list-group-item {
+border-radius: 0;
+border-color: #ddd;
+}
+.sports-nav {
+background-color: #b71c1c;
+color: white;
+font-size: 0.85rem;
+padding: 5px 20px;
+}
+.sports-nav span {
+margin-right: 15px;
+opacity: 0.8;
+}
+.sports-nav span.active {
+opacity: 1;
+font-weight: bold;
+border-bottom: 2px solid white;
+}
+.date-nav {
+background-color: #fff;
+border-bottom: 1px solid #ddd;
+padding: 8px 20px;
+font-size: 0.85rem;
+}
+
+.live-dot {
+display: inline-block;
+width: 8px;
+height: 8px;
+background-color: #d32f2f;
+border-radius: 50%;
+margin-right: 5px;
+}
+
+.mini-logo-img {
+height: 25px;
+width: auto;
+max-width: 120px;
+object-fit: contain;
+border-radius: 3px;
+}
+
+/* Kontejner za sliku vesti koji drži fiksnu proporciju */
+.carousel-img-container {
+position: relative;
+width: 100%;
+padding-top: 45%; 
+overflow: hidden;
+background-color: #000;
+}
+.carousel-img-container img {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
+.carousel-caption {
+background: rgba(0, 0, 0, 0.6);
+left: 0;
+right: 0;
+bottom: 0;
+padding: 10px;
+text-align: left;
+padding-left: 20px;
+}
+</style>
+</head>
+<body>
+
+<div id="screen-2" class="screen active">
+<div class="header-bg d-flex justify-content-between align-items-center">
+<h5 class="m-0 fw-bold">Flashscore</h5>
+<!-- Logo slika gore desno - samo zameni src link -->
+<img src="logo.png" class="mini-logo-img" alt="Flashscore Logo">
+</div>
+
+<div class="sports-nav d-flex">
+<span class="active clickable"> Fudbal</span>
+<span class="clickable"> Košarka</span>
+<span class="clickable"> Tenis</span>
+<span class="clickable"> Rukomet</span>
+</div>
+
+<div class="date-nav text-muted">
+<span class="me-3 clickable">Juče</span>
+<span class="me-3 text-danger fw-bold border-bottom border-danger">Danas</span>
+<span class="clickable">Sutra</span>
+</div>
+
+<div class="content-area row m-0">
+<div class="col-md-3 bg-light p-3 border-end">
+<ul class="list-unstyled">
+<li class="p-2 text-muted fw-bold small text-uppercase">Moje Lige</li>
+<li class="p-2 text-dark clickable fw-bold" onclick="showScreen('screen-4')"> Premier League</li>
+<li class="p-2 text-dark clickable" onclick="showScreen('screen-1')"> Sva Takmičenja</li>
+<li class="p-2 text-muted border-top mt-2 small text-uppercase">Meni</li>
+<li class="p-2 text-muted">Livescore</li>
+<li class="p-2 text-muted">Favorites</li>
+</ul>
+</div>
+
+<div class="col-md-9 p-3">
+<div class="mb-4">
+    <div id="newsCarousel" class="carousel slide shadow-sm" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#newsCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#newsCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#newsCarousel" data-bs-slide-to="2"></button>
+            <button type="button" data-bs-target="#newsCarousel" data-bs-slide-to="3"></button>
+            <button type="button" data-bs-target="#newsCarousel" data-bs-slide-to="4"></button>
+            <button type="button" data-bs-target="#newsCarousel" data-bs-slide-to="5"></button>
+            <button type="button" data-bs-target="#newsCarousel" data-bs-slide-to="6"></button>
+            <button type="button" data-bs-target="#newsCarousel" data-bs-slide-to="7"></button>
+            <button type="button" data-bs-target="#newsCarousel" data-bs-slide-to="8"></button>
+            <button type="button" data-bs-target="#newsCarousel" data-bs-slide-to="9"></button>
+        </div>
+        
+        <div class="carousel-inner rounded">
+            
+            <div class="carousel-item active">
+                <div class="carousel-img-container">
+                    <img src="derbi.png" class="img-fluid" alt="Vest 1">
+                </div>
+                <div class="carousel-caption">
+                    <h6 class="m-0 fw-bold text-white">Najnovije vesti: Spektakl u najavi pred večerašnji derbi!</h6>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="carousel-img-container">
+                    <img src="arteta.png" class="img-fluid" alt="Vest 2"> 
+                </div>
+                <div class="carousel-caption">
+                    <h6 class="m-0 fw-bold text-white">Trener Arsenala optimističan: "Idemo na pobedu!"</h6>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="carousel-img-container">
+                    <img src="arsenal.png" class="img-fluid" alt="Vest 3">
+                </div>
+                <div class="carousel-caption">
+                    <h6 class="m-0 fw-bold text-white">Stanje na tabeli: Ko juri titulu ove sezone?</h6>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="carousel-img-container">
+                    <img src="militao.png" class="img-fluid" alt="Vest 4">
+                </div>
+                <div class="carousel-caption">
+                    <h6 class="m-0 fw-bold text-white">Povreda u Real Madridu remeti planove trenera.</h6>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="carousel-img-container">
+                    <img src="ls.png" class="img-fluid" alt="Vest 5">
+                </div>
+                <div class="carousel-caption">
+                    <h6 class="m-0 fw-bold text-white">Liga Šampiona donosi nove uzbudljive parove.</h6>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="carousel-img-container">
+                    <img src="kor.png" class="img-fluid" alt="Vest 6">
+                </div>
+                <div class="carousel-caption">
+                    <h6 class="m-0 fw-bold text-white">Navijači Legije spremaju koreografiju za pamćenje.</h6>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <div class="carousel-img-container">
+                    <img src="saka.png" class="img-fluid" alt="Vest 7"> 
+                </div>
+                <div class="carousel-caption">
+                    <h6 class="m-0 fw-bold text-white">Saka proglašen za igrača meseca u ligi.</h6>
+                </div>
+            </div>
+
+      
+            <div class="carousel-item">
+                <div class="carousel-img-container">
+                    <img src="evr.png" class="img-fluid" alt="Vest 8"> 
+                </div>
+                <div class="carousel-caption">
+                    <h6 class="m-0 fw-bold text-white">Košarkaški transferi: Evroliga dobija velika pojačanja.</h6>
+                </div>
+            </div>
+
+        
+            <div class="carousel-item">
+                <div class="carousel-img-container">
+                    <img src="odbr.png" class="img-fluid" alt="Vest 9"> 
+                </div>
+                <div class="carousel-caption">
+                    <h6 class="m-0 fw-bold text-white">Analiza stručnjaka: Ko ima najbolju odbranu u Evropi?</h6>
+                </div>
+            </div>
+
+          
+            <div class="carousel-item">
+                <div class="carousel-img-container">
+                    <img src="tekme.png" class="img-fluid" alt="Vest 10">
+                </div>
+                <div class="carousel-caption">
+                    <h6 class="m-0 fw-bold text-white">Najava mečeva za vikend – ne propusti uzbuđenje!</h6>
+                </div>
+            </div>
+
+        </div>
+        
+        <button class="carousel-control-prev" type="button" data-bs-target="#newsCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#newsCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+</div>
+
+<div class="p-2 bg-secondary text-white small fw-bold mb-2"> ENGLESKA: Premier League</div>
+
+<div class="card mb-3 clickable border-danger" style="background-color: #ffe6e6;" onclick="showScreen('screen-3')">
+<div class="card-body py-2">
+<div class="fw-bold">Arsenal 2 : 1 Chelsea</div>
+<small class="text-danger fw-bold"><span class="live-dot"></span>LIVE 74'</small>
+</div>
+</div>
+
+<div class="p-2 bg-secondary text-white small fw-bold mb-2">🇪🇸 ŠPANIJA: LaLiga</div>
+
+<div class="card mb-3">
+<div class="card-body py-2">
+<div class="text-dark">Barcelona 3 : 1 Sevilla <small class="text-muted ms-2">• FT</small></div>
+</div>
+</div>
+
+<div class="card mb-3">
+<div class="card-body py-2">
+<div class="text-dark">Atletico Madrid 0 : 0 Valencia <small class="text-muted ms-2">• FT</small></div>
+</div>
+</div>
+
+<div class="p-2 bg-secondary text-white small fw-bold mb-2">🇮🇹 ITALIJA: Serie A</div>
+
+<div class="card mb-3">
+<div class="card-body py-2">
+<div class="text-dark">Milan 2 : 1 Roma <small class="text-danger ms-2"><span class="live-dot"></span>• LIVE 84'</small></div>
+</div>
+</div>
+
+<div class="card mb-3">
+<div class="card-body py-2">
+<div class="text-dark">Juventus 1 : 0 Inter <small class="text-muted ms-2">• 1. poluvreme</small></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="footer-bg d-flex justify-content-between align-items-center">
+<span class="bg-white text-dark p-1 px-2 small fw-bold clickable">Settings</span>
+<span class="bg-dark text-white p-1 px-2 small fw-bold clickable" onclick="showScreen('screen-form')">User</span>
+</div>
+</div>
+
+<div id="screen-1" class="screen">
+<div class="header-bg d-flex justify-content-between align-items-center">
+<h5 class="m-0 clickable" onclick="showScreen('screen-2')">&lt; Competitions</h5>
+<img src="logo.png" class="mini-logo-img" alt="Flashscore Logo">
+</div>
+
+<div class="content-area">
+<div class="bg-white p-3 border mb-3">
+<h6 class="fw-bold text-danger border-bottom pb-2">Top Leagues</h6>
+<ul class="list-unstyled ms-2 text-dark">
+<li class="py-2 border-bottom clickable" onclick="showScreen('screen-4')"> Premier League</li>
+<li class="py-2 border-bottom clickable">🇪🇸 La Liga</li>
+<li class="py-2 border-bottom clickable">🇮🇹 Serie A</li>
+<li class="py-2 border-bottom clickable">🇩🇪 Bundesliga</li>
+<li class="py-2 clickable">🇫🇷 Ligue 1</li>
+</ul>
+</div>
+
+<div class="bg-white p-3 border">
+<h6 class="fw-bold text-danger border-bottom pb-2">International</h6>
+<ul class="list-unstyled ms-2 text-dark">
+<li class="py-2 border-bottom clickable">🇪🇺 Champions League</li>
+<li class="py-2 border-bottom clickable">🇪🇺 Europa League</li>
+<li class="py-2 clickable"> World Cup</li>
+</ul>
+</div>
+</div>
+
+<div class="footer-bg d-flex justify-content-between align-items-center">
+<span class="bg-white text-dark p-1 px-2 small fw-bold">Settings</span>
+<span class="bg-dark text-white p-1 px-2 small fw-bold clickable" onclick="showScreen('screen-form')">User</span>
+</div>
+</div>
+
+<div id="screen-3" class="screen">
+<div class="header-bg d-flex justify-content-between align-items-center">
+<h5 class="m-0 clickable" onclick="showScreen('screen-2')">&lt; Arsenal vs Chelsea</h5>
+<img src="logo.png" class="mini-logo-img" alt="Flashscore Logo">
+</div>
+
+<div class="bg-dark text-white text-center py-3 border-bottom">
+    <h3 class="m-0 fw-bold">Arsenal 2 : 1 Chelsea</h3>
+    <small class="text-danger fw-bold"><span class="live-dot"></span> UŽIVO 74'</small>
+</div>
+
+<div class="content-area row m-0">
+<div class="col-md-6 mb-3">
+<div class="card h-100">
+<div class="card-header bg-white fw-bold text-danger">Statistics</div>
+<div class="card-body small text-dark">
+<p class="mb-1 border-bottom pb-1">Possession: 56% - 44%</p>
+<p class="mb-1 border-bottom pb-1">Shots: 15 - 10</p>
+<p class="mb-1 border-bottom pb-1">Corners: 7 - 4</p>
+<p class="mb-0">Fouls: 11 - 14</p>
+</div>
+</div>
+</div>
+<div class="col-md-6 mb-3">
+<div class="card h-100">
+<div class="card-header bg-white fw-bold text-danger">Events</div>
+<div class="card-body small text-dark">
+<p class="mb-1 border-bottom pb-1"> 12' Saka (Goal)</p>
+<p class="mb-1 border-bottom pb-1"> 30' Sterling (Yellow Card)</p>
+<p class="mb-1 border-bottom pb-1"> 60' Martinelli (Goal)</p>
+<p class="mb-0"> 70' Chelsea (Red Card)</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="footer-bg d-flex justify-content-between align-items-center">
+<span class="bg-white text-dark p-1 px-2 small fw-bold">Settings</span>
+<span class="bg-dark text-white p-1 px-2 small fw-bold clickable" onclick="showScreen('screen-form')">User</span>
+</div>
+</div>
+
+
+<div id="screen-4" class="screen">
+<div class="header-bg d-flex justify-content-between align-items-center">
+<h5 class="m-0 clickable" onclick="showScreen('screen-2')">&lt; Premier League • Standings</h5>
+<img src="logo.png" class="mini-logo-img" alt="Flashscore Logo">
+</div>
+
+<div class="content-area">
+<div class="bg-white p-3 border">
+<div class="fw-bold border-bottom pb-2 mb-2 d-flex justify-content-between text-muted small">
+    <span>POZ. KLUB</span>
+    <span>BODOVI</span>
+</div>
+<ul class="list-unstyled small m-0">
+<li class="py-2 border-bottom clickable fw-bold text-danger d-flex justify-content-between bg-light p-2" onclick="showScreen('screen-5')">
+    <span>1  Arsenal</span> <span>84 pts</span>
+</li>
+<li class="py-2 border-bottom text-dark d-flex justify-content-between p-2"><span>2  Man City</span> <span>82 pts</span></li>
+<li class="py-2 border-bottom text-dark d-flex justify-content-between p-2"><span>3  Liverpool</span> <span>77 pts</span></li>
+<li class="py-2 border-bottom text-muted d-flex justify-content-between p-2"><span>4  Tottenham</span> <span>72 pts</span></li>
+<li class="py-2 border-bottom text-muted d-flex justify-content-between p-2"><span>5  Chelsea</span> <span>70 pts</span></li>
+<li class="py-2 border-bottom text-muted d-flex justify-content-between p-2"><span>6  Man United</span> <span>66 pts</span></li>
+<li class="py-2 border-bottom text-muted d-flex justify-content-between p-2"><span>7  Newcastle</span> <span>65 pts</span></li>
+<li class="py-2 border-bottom text-muted d-flex justify-content-between p-2"><span>8  Brighton</span> <span>60 pts</span></li>
+<li class="py-2 border-bottom text-muted d-flex justify-content-between p-2"><span>9  West Ham</span> <span>52 pts</span></li>
+<li class="py-2 text-muted d-flex justify-content-between p-2"><span>10  Aston Villa</span> <span>48 pts</span></li>
+</ul>
+</div>
+</div>
+
+<div class="footer-bg d-flex justify-content-between align-items-center">
+<span class="bg-white text-dark p-1 px-2 small fw-bold">Settings</span>
+<span class="bg-dark text-white p-1 px-2 small fw-bold clickable" onclick="showScreen('screen-form')">User</span>
+</div>
+</div>
+
+<div id="screen-5" class="screen">
+<div class="header-bg d-flex justify-content-between align-items-center">
+<h5 class="m-0 clickable" onclick="showScreen('screen-4')">&lt; Arsenal • Team Overview</h5>
+<img src="logo.png" class="mini-logo-img" alt="Flashscore Logo">
+</div>
+
+<div class="content-area">
+<div class="row mb-3">
+<div class="col-md-6 mb-3 mb-md-0">
+<div class="card h-100">
+<div class="card-header bg-white fw-bold text-danger">Season Summary</div>
+<div class="card-body small text-dark">
+<p class="mb-1 border-bottom pb-1">Position: 1st</p>
+<p class="mb-1 border-bottom pb-1">Points: 84</p>
+<p class="mb-0">Goals: 88</p>
+</div>
+</div>
+</div>
+<div class="col-md-6">
+<div class="card h-100">
+<div class="card-header bg-white fw-bold text-danger">Top Players</div>
+<div class="card-body small text-dark">
+<p class="mb-1 border-bottom pb-1">Saka - 16 goals</p>
+<p class="mb-1 border-bottom pb-1">Martinelli - 15 goals</p>
+<p class="mb-1 border-bottom pb-1">Havertz - 12 goals</p>
+<p class="mb-1 border-bottom pb-1">Odegaard - 11 goals</p>
+<p class="mb-0">Rice - 9 goals</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-header bg-white fw-bold text-danger">Last Matches</div>
+<div class="card-body small text-dark">
+<p class="mb-1 border-bottom pb-1 d-flex justify-content-between"><span>Arsenal 2 : 1 Chelsea</span> <span class="text-success fw-bold">W</span></p>
+<p class="mb-1 border-bottom pb-1 d-flex justify-content-between"><span>Liverpool 1 : 1 Arsenal</span> <span class="text-muted fw-bold">D</span></p>
+<p class="mb-1 border-bottom pb-1 d-flex justify-content-between"><span>Arsenal 2 : 0 Porto</span> <span class="text-success fw-bold">W</span></p>
+<p class="mb-1 border-bottom pb-1 d-flex justify-content-between"><span>Fulham 0 : 1 Arsenal</span> <span class="text-success fw-bold">W</span></p>
+<p class="mb-0 d-flex justify-content-between"><span>Arsenal 3 : 2 Chelsea</span> <span class="text-success fw-bold">W</span></p>
+</div>
+</div>
+</div>
+
+<div class="footer-bg d-flex justify-content-between align-items-center">
+<span class="bg-white text-dark p-1 px-2 small fw-bold">Settings</span>
+<span class="bg-dark text-white p-1 px-2 small fw-bold clickable" onclick="showScreen('screen-form')">User</span>
+</div>
+</div>
+
+
+<div id="screen-form" class="screen">
+<div class="header-bg d-flex justify-content-between align-items-center">
+<h5 class="m-0 clickable" onclick="showScreen('screen-2')">&lt; Nazad na Početnu</h5>
+<img src="logo.png" class="mini-logo-img" alt="Flashscore Logo">
+</div>
+
+<div class="content-area bg-light">
+<div class="container py-2" style="max-width: 600px;">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-danger text-white fw-bold">
+            Podešavanja Korisničkog Profila
+        </div>
+        <div class="card-body text-dark">
+            <form onsubmit="event.preventDefault(); alert('Podešavanja su uspešno sačuvana!');">
+                
+               
+                <div class="mb-3">
+                    <label for="username" class="form-label fw-bold small text-muted">Korisničko Ime (Tekst)</label>
+                    <input type="text" class="form-control form-control-sm" id="username" placeholder="Unesite korisničko ime" required>
+                </div>
+
+               
+                <div class="mb-3">
+                    <label for="userAge" class="form-label fw-bold small text-muted">Godine Starosti (Broj)</label>
+                    <input type="number" class="form-control form-control-sm" id="userAge" min="12" max="100" placeholder="Npr. 25">
+                </div>
+
+                
+                <div class="mb-3">
+                    <label for="joinDate" class="form-label fw-bold small text-muted">Datum Rođenja (Datum)</label>
+                    <input type="date" class="form-control form-control-sm" id="joinDate">
+                </div>
+
+               
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted">Omiljeni Sport</label>
+                    <select class="form-select form-select-sm">
+                        <option selected>Fudbal</option>
+                        <option>Košarka</option>
+                        <option>Tenis</option>
+                        <option>Rukomet</option>
+                    </select>
+                </div>
+
+              
+                <div class="mb-3">
+                    <label class="form-label d-block fw-bold small text-muted">Glavni Izvor Obaveštenja (Radio)</label>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="notifyRadio" id="radioPush" value="push" checked>
+                        <label class="form-check-label small" for="radioPush">Push Poruke</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="notifyRadio" id="radioEmail" value="email">
+                        <label class="form-check-label small" for="radioEmail">Email</label>
+                    </div>
+                </div>
+
+          
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="termsCheck" checked>
+                    <label class="form-check-label small" for="termsCheck">Prihvatam uslove korišćenja Flashscore servisa (Čekboks)</label>
+                </div>
+
+             
+                <div class="mb-3">
+                    <label for="volumeRange" class="form-label fw-bold small text-muted">Glasnoća Zvuka Golova (Opseg/Slider)</label>
+                    <input type="range" class="form-range" min="0" max="100" id="volumeRange">
+                </div>
+
+               
+                <div class="mb-3">
+                    <label for="userFeedback" class="form-label fw-bold small text-muted">Predlozi i Komentari (Duži tekst)</label>
+                    <textarea class="form-control form-control-sm" id="userFeedback" rows="3" placeholder="Napišite nešto..."></textarea>
+                </div>
+
+                
+                <button type="submit" class="btn btn-danger btn-sm w-100 fw-bold shadow-sm">Sačuvaj Podešavanja</button>
+            </form>
+        </div>
+    </div>
+</div>
+</div>
+
+<div class="footer-bg d-flex justify-content-between align-items-center">
+<span class="bg-white text-dark p-1 px-2 small fw-bold">Settings</span>
+<span class="bg-dark text-white p-1 px-2 small fw-bold clickable" onclick="showScreen('screen-form')">User</span>
+</div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function showScreen(screenId) {
+const screens = document.querySelectorAll('.screen');
+screens.forEach(screen => {
+screen.classList.remove('active');
+});
+document.getElementById(screenId).classList.add('active');
+}
+</script>
+</body>
+</html>
